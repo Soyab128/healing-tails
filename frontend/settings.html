@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Settings</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="topbar">
+  <h2>🌿 Healing Tails</h2>
+  <button class="btn" onclick="goBack()">← Back</button>
+</div>
+
+<div class="main" style="max-width:850px;margin:auto;">
+
+<!-- PROFILE -->
+<div class="card">
+  <h3>👤 Profile</h3>
+  <p class="desc">Manage your anonymous identity</p>
+
+  <div class="setting-item">
+    <span>Anonymous Name</span>
+    <strong id="username">Calm_472</strong>
+  </div>
+
+  <button class="btn" onclick="changeName()">Change Name</button>
+</div>
+
+<!-- PRIVACY -->
+<div class="card">
+  <h3>🔒 Privacy</h3>
+  <p class="desc">Control your privacy</p>
+
+  <div class="setting-item">
+    <span>Keep anonymous</span>
+    <div class="toggle active" onclick="toggleSwitch(this)"></div>
+  </div>
+
+  <div class="setting-item">
+    <span>Allow sensitive content</span>
+    <div class="toggle" onclick="toggleSwitch(this)"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="card">
+  <h3>🔔 Notifications</h3>
+  <p class="desc">Manage alerts</p>
+
+  <div class="setting-item">
+    <span>Enable Notifications</span>
+    <div class="toggle" onclick="toggleSwitch(this)"></div>
+  </div>
+
+  <div class="setting-item">
+    <span>Daily Reminder</span>
+    <div class="toggle" onclick="toggleSwitch(this)"></div>
+  </div>
+</div>
+
+<!-- BLOCK USERS -->
+<div class="card">
+  <h3>🚫 Block Users</h3>
+
+  <div class="setting-item">
+    <input class="settings-input" type="text" id="blockInput" placeholder="Enter username..." />
+    <button class="btn" onclick="blockUser()">Block</button>
+  </div>
+
+  <div id="blockedList"></div>
+</div>
+
+<!-- REPORT -->
+<div class="card">
+  <h3>⚠️ Report</h3>
+
+  <textarea class="settings-input" id="reportInput" placeholder="Describe issue..."></textarea>
+  <br><br>
+  <button class="btn" onclick="reportUser()">Report</button>
+</div>
+
+<!-- ACCOUNT -->
+<div class="card">
+  <h3>🚪 Account</h3>
+
+  <button class="btn" onclick="logout()">Logout</button>
+</div>
+
+</div>
+
+<script>
+function goBack() {
+  window.history.back();
+}
+
+window.onload = async function () {
+
+  try {
+
+    const res = await fetch(
+      "http://localhost:5000/api/auth/me",
+      {
+
+        headers: {
+          Authorization:
+            "Bearer " + localStorage.getItem("token")
+        }
+
+      }
+    );
+
+    const user = await res.json();
+
+    document.getElementById("username")
+      .innerText =
+        user.anonymousName;
+
+    // Reveal Identity Toggle
+    const toggle =
+      document.querySelector(".toggle");
+
+    if (!user.revealIdentity) {
+      toggle.classList.add("active");
+    } else {
+      toggle.classList.remove("active");
+    }
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+};
+
+async function toggleSwitch(el) {
+
+  el.classList.toggle("active");
+
+  try {
+
+    // Get current user
+    const meRes = await fetch(
+      "http://localhost:5000/api/auth/me",
+      {
+
+        headers: {
+          Authorization:
+            "Bearer " + localStorage.getItem("token")
+        }
+
+      }
+    );
+
+    const currentUser = await meRes.json();
+
+    // If toggle active => anonymous mode ON
+    const revealIdentity =
+      !el.classList.contains("active");
+
+    // Update backend
+    await fetch(
+      "http://localhost:5000/api/auth/update-profile",
+      {
+
+        method: "PUT",
+
+        headers: {
+          "Content-Type": "application/json",
+
+          Authorization:
+            "Bearer " + localStorage.getItem("token")
+        },
+
+        body: JSON.stringify({
+
+          username: currentUser.username,
+
+          bio: currentUser.bio,
+
+          revealIdentity
+
+        })
+
+      }
+    );
+
+  } catch (err) {
+
+    console.error(err);
+
+    alert("Failed to update privacy ❌");
+
+  }
+
+}
+
+async function changeName() {
+
+  const name = prompt("Enter new username:");
+
+  if (!name) return;
+
+  try {
+
+    // Get current user
+    const meRes = await fetch(
+      "http://localhost:5000/api/auth/me",
+      {
+
+        headers: {
+          Authorization:
+            "Bearer " + localStorage.getItem("token")
+        }
+
+      }
+    );
+
+    const currentUser = await meRes.json();
+
+    // Update profile
+    const res = await fetch(
+      "http://localhost:5000/api/auth/update-profile",
+      {
+
+        method: "PUT",
+
+        headers: {
+          "Content-Type": "application/json",
+
+          Authorization:
+            "Bearer " + localStorage.getItem("token")
+        },
+
+        body: JSON.stringify({
+
+          username: name,
+
+          bio: currentUser.bio,
+
+          revealIdentity: currentUser.revealIdentity
+
+        })
+
+      }
+    );
+
+    const updatedUser = await res.json();
+
+    alert("Username updated 💚");
+
+    document.getElementById("username")
+      .innerText =
+        updatedUser.anonymousName;
+
+  } catch (err) {
+
+    console.error(err);
+
+    alert("Update failed ❌");
+
+  }
+
+}
+
+function blockUser() {
+  let input = document.getElementById("blockInput");
+  let user = input.value.trim();
+
+  if (!user) return alert("Enter username");
+
+  let blocked = JSON.parse(localStorage.getItem("blockedUsers")) || [];
+
+  if (!blocked.includes(user)) {
+    blocked.push(user);
+    localStorage.setItem("blockedUsers", JSON.stringify(blocked));
+    addToList(user);
+    input.value = "";
+  }
+}
+
+function addToList(user) {
+  let div = document.createElement("div");
+  div.className = "user-row";
+  div.innerHTML = `
+    <span>${user}</span>
+    <button onclick="this.parentElement.remove()">Remove</button>
+  `;
+  document.getElementById("blockedList").appendChild(div);
+}
+
+function reportUser() {
+  let text = document.getElementById("reportInput").value;
+  if (!text) return alert("Write something");
+  alert("Reported ✅");
+  document.getElementById("reportInput").value = "";
+}
+
+function logout() {
+  alert("Logged out");
+}
+</script>
+
+<script>
+
+window.onload = () => {
+
+  if (
+    localStorage.getItem("darkMode")
+    === "true"
+  ) {
+
+    document.body
+      .classList
+      .add("dark");
+
+  }
+
+};
+
+</script>
+
+</body>
+</html>

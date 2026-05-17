@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mood Tracker - Healing Tails</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="topbar">
+  <h2>🌿 Healing Tails</h2>
+  <button onclick="goBack()">← Back</button>
+</div>
+
+<div class="main">
+
+  <!-- MOOD -->
+  <div class="card">
+    <h3>How are you feeling today?</h3>
+
+    <div class="moods">
+      <div class="mood" onclick="selectMood(1,this)">😢</div>
+      <div class="mood" onclick="selectMood(2,this)">😟</div>
+      <div class="mood" onclick="selectMood(3,this)">😐</div>
+      <div class="mood" onclick="selectMood(4,this)">😊</div>
+      <div class="mood" onclick="selectMood(5,this)">🥰</div>
+    </div>
+
+    <div class="label" id="moodLabel"></div>
+
+    <p class="status" id="statusText">
+      You can update your mood anytime today 💚
+    </p>
+  </div>
+
+  <!-- STREAK -->
+  <div class="card">
+    <div class="streak" id="streakText">
+      🔥 0-day recovery streak
+    </div>
+  </div>
+
+  <!-- GRAPH -->
+  <div class="card">
+    <h3>Weekly Mood</h3>
+    <div id="graph" class="graph"></div>
+  </div>
+
+</div>
+
+<script>
+
+function goBack() {
+  window.location.href = "index.html";
+}
+
+const moodEmoji = {
+  1: "😢",
+  2: "😟",
+  3: "😐",
+  4: "😊",
+  5: "🥰"
+};
+
+const moodText = {
+  1: "Feeling Sad",
+  2: "Feeling Low",
+  3: "Neutral",
+  4: "Feeling Good",
+  5: "Very Happy 💚"
+};
+
+async function selectMood(value, el) {
+
+  document
+    .querySelectorAll(".mood")
+    .forEach(m =>
+      m.classList.remove("active")
+    );
+
+  el.classList.add("active");
+
+  try {
+
+    await fetch(
+
+      "http://localhost:5000/api/moods",
+
+      {
+
+        method: "POST",
+
+        headers: {
+
+          "Content-Type": "application/json",
+
+          Authorization:
+            "Bearer " +
+            localStorage.getItem("token")
+
+        },
+
+        body: JSON.stringify({
+
+          mood: value,
+
+          note: moodText[value]
+
+        })
+
+      }
+
+    );
+
+    document.getElementById(
+      "statusText"
+    ).innerText =
+      "Mood updated for today 💚";
+
+    document.getElementById(
+      "moodLabel"
+    ).innerText =
+      moodText[value];
+
+    updateGraph();
+
+    updateStreak();
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+async function updateGraph() {
+
+  const graph =
+    document.getElementById("graph");
+
+  graph.innerHTML = "";
+
+  try {
+
+    const res = await fetch(
+
+      "http://localhost:5000/api/moods",
+
+      {
+
+        headers: {
+
+          Authorization:
+            "Bearer " +
+            localStorage.getItem("token")
+
+        }
+
+      }
+
+    );
+
+    const moods = await res.json();
+
+    const days = [
+      "Sun","Mon","Tue",
+      "Wed","Thu","Fri","Sat"
+    ];
+
+    const today = new Date();
+
+    for (let i = 6; i >= 0; i--) {
+
+      const d = new Date();
+
+      d.setDate(today.getDate() - i);
+
+      const sameDayMood =
+        moods.find(m => {
+
+          const moodDate =
+            new Date(m.createdAt);
+
+          return (
+            moodDate.toDateString() ===
+            d.toDateString()
+          );
+
+        });
+
+      const moodValue =
+        sameDayMood
+          ? sameDayMood.mood
+          : 0;
+
+      const height =
+        moodValue * 28;
+
+      const div =
+        document.createElement("div");
+
+      div.innerHTML = `
+
+        <div class="bar"
+             style="height:${height}px">
+
+          ${moodValue
+            ? moodEmoji[moodValue]
+            : ""}
+
+        </div>
+
+        <div class="day">
+          ${days[d.getDay()]}
+        </div>
+
+      `;
+
+      graph.appendChild(div);
+
+    }
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+async function updateStreak() {
+
+  try {
+
+    const res = await fetch(
+
+      "http://localhost:5000/api/moods",
+
+      {
+
+        headers: {
+
+          Authorization:
+            "Bearer " +
+            localStorage.getItem("token")
+
+        }
+
+      }
+
+    );
+
+    const moods = await res.json();
+
+    let streak = 0;
+
+    let d = new Date();
+
+    while (true) {
+
+      const found =
+        moods.find(m => {
+
+          const moodDate =
+            new Date(m.createdAt);
+
+          return (
+            moodDate.toDateString() ===
+            d.toDateString()
+          );
+
+        });
+
+      if (found) {
+
+        streak++;
+
+        d.setDate(d.getDate() - 1);
+
+      } else {
+
+        break;
+
+      }
+
+    }
+
+    document.getElementById(
+      "streakText"
+    ).innerText =
+
+      "🔥 " +
+      streak +
+      "-day recovery streak";
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+async function loadTodayMood() {
+
+  try {
+
+    const res = await fetch(
+
+      "http://localhost:5000/api/moods",
+
+      {
+
+        headers: {
+
+          Authorization:
+            "Bearer " +
+            localStorage.getItem("token")
+
+        }
+
+      }
+
+    );
+
+    const moods = await res.json();
+
+    const today =
+      new Date().toDateString();
+
+    const todayMood =
+      moods.find(m => {
+
+        const moodDate =
+          new Date(m.createdAt);
+
+        return (
+          moodDate.toDateString() ===
+          today
+        );
+
+      });
+
+    if (todayMood) {
+
+      const moodValue =
+        todayMood.mood;
+
+      const moodEls =
+        document.querySelectorAll(".mood");
+
+      moodEls[moodValue - 1]
+        .classList.add("active");
+
+      document.getElementById(
+        "moodLabel"
+      ).innerText =
+        moodText[moodValue];
+
+    }
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+updateGraph();
+updateStreak();
+loadTodayMood();
+
+</script>
+
+<script>
+
+window.onload = () => {
+
+  if (
+    localStorage.getItem("darkMode")
+    === "true"
+  ) {
+
+    document.body
+      .classList
+      .add("dark");
+
+  }
+
+};
+
+</script>
+
+</body>
+</html>

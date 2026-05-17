@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Yoga - Healing Tales</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+<script>
+
+if (
+  localStorage.getItem("darkMode")
+  === "true"
+) {
+
+  document.body
+    .classList
+    .add("dark");
+
+}
+
+</script>
+
+<!-- 🌿 TOP BAR -->
+<div class="topbar">
+  <div style="display:flex; align-items:center; gap:16px;">
+    <img src="assets/images/logo.png" class="logo-img">
+    <span>
+      Healing Tails
+    </span>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="card">
+    <h1>🧘 Yoga Therapy</h1>
+    <p>Click on any card to see more details 💚</p>
+  </div>
+
+  <div class="activities yoga-grid">
+
+    <div class="yoga-item activity">
+      <img src="https://images.unsplash.com/photo-1593810450967-f9c42742e326"
+           onerror="this.src='https://via.placeholder.com/400x300?text=Yoga'">
+      <h4>Anulom Vilom</h4>
+      <p>Improves breathing and reduces stress.</p>
+      <div class="details">Balances oxygen levels and calms the nervous system.</div>
+    </div>
+
+    <div class="yoga-item activity">
+      <img src="https://images.unsplash.com/photo-1575052814086-f385e2e2ad1b"
+           onerror="this.src='https://via.placeholder.com/400x300?text=Yoga'">
+      <h4>Kapalbhati</h4>
+      <p>Detoxifies body and boosts energy.</p>
+      <div class="details">Helps improve metabolism and lung capacity.</div>
+    </div>
+
+    <div class="yoga-item activity">
+      <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773"
+           onerror="this.src='https://via.placeholder.com/400x300?text=Yoga'">
+      <h4>Surya Namaskar</h4>
+      <p>Full body exercise that increases flexibility.</p>
+      <div class="details">Improves blood circulation and strengthens muscles.</div>
+    </div>
+
+    <div class="yoga-item activity">
+      <img src="https://images.unsplash.com/photo-1552196563-55cd4e45efb3"
+           onerror="this.src='https://via.placeholder.com/400x300?text=Yoga'">
+      <h4>Vajrasana</h4>
+      <p>Improves digestion and posture.</p>
+      <div class="details">Best yoga pose to practice after meals.</div>
+    </div>
+
+    <div class="yoga-item activity">
+  <img src="https://www.vecteezy.com/free-videos/animated-meditation"
+       onerror="this.src='https://via.placeholder.com/400x300?text=Meditation'">
+  
+  <h4>Mindful Breathing</h4>
+  
+  <p>Calms the mind and reduces stress.</p>
+  
+  <div class="details">
+    Focus on your breath, inhale deeply and exhale slowly to relax your thoughts.
+  </div>
+</div>
+
+    <div class="yoga-item activity">
+      <img src="https://images.unsplash.com/photo-1599447421416-3414500d18a5"
+           onerror="this.src='https://via.placeholder.com/400x300?text=Yoga'">
+      <h4>Shavasana</h4>
+      <p>Relaxes mind and reduces anxiety.</p>
+      <div class="details">Helps body recover and reduces stress levels.</div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+// click → toggle detail
+document.querySelectorAll(".yoga-item").forEach(item => {
+  item.addEventListener("click", () => {
+    item.classList.toggle("active");
+  });
+});
+
+function goHome() {
+  window.location.href = "index.html";
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>Healing Tails</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body class="dashboard-body">
+
+<!-- 🌿 TOP BAR -->
+<!-- 🌿 TOPBAR -->
+
+<div class="topbar">
+
+  <!-- LEFT -->
+
+  <div class="topbar-left">
+
+    <img
+      src="assets/images/logo.png"
+      class="logo-img"
+    >
+
+    <div>
+
+      <h2 class="logo-title">
+        Healing Tails
+      </h2>
+
+      <p class="logo-sub">
+        Your safe healing space 🌿
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- RIGHT -->
+
+  <div class="topbar-right">
+
+    <button
+      onclick="toggleDarkMode()"
+      id="darkBtn"
+      class="btn"
+    >
+      🌙 Dark
+    </button>
+
+  </div>
+
+</div>
+
+<!-- 📦 MODAL -->
+<div id="communityModal" class="modal hidden">
+  <div class="modal-box">
+    <h3>Create Community</h3>
+    <input id="communityInput" placeholder="Enter community name..." />
+
+    <div class="modal-actions">
+      <button onclick="closeModal()">Cancel</button>
+      <button class="primary" onclick="createCommunity()">Create</button>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-layout">
+
+  <!-- 🧭 SIDEBAR -->
+  <div class="sidebar">
+
+  <div class="sidebar-top">
+
+    <p class="sidebar-label">
+      MAIN MENU
+    </p>
+
+    <ul>
+
+      <li id="nav-home"
+          onclick="go('index.html')">
+
+        <span>🏠</span>
+        Home
+
+      </li>
+
+      <li onclick="go('community.html')">
+
+        <span>👥</span>
+        Community
+
+      </li>
+
+      <li onclick="go('mood.html')">
+
+        <span>😊</span>
+        Mood Tracker
+
+      </li>
+
+      <li onclick="go('settings.html')">
+
+        <span>⚙️</span>
+        Settings
+
+      </li>
+
+    </ul>
+
+  </div>
+
+  <div class="sidebar-bottom">
+
+    <div class="sidebar-tip">
+
+      <h4>
+        🌿 Daily Reminder
+      </h4>
+
+      <p>
+        Healing takes time.
+        Be gentle with yourself.
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
+
+  <!-- 🧠 MAIN -->
+  <div class="main dashboard-page dashboard-main">
+
+    <div class="welcome dashboard-hero fade-up">
+      <h3 id="greeting">
+    Welcome back 🌿
+    </h3>
+
+  <p id="subGreeting"
+    style="color:#5f6f65;margin-top:4px;">
+  </p>
+
+      <div class="search-box">
+        <input
+          id="homeSearch"
+          placeholder="Search Communities"
+          oninput="searchHomeCommunities()"
+        >
+      </div>
+    </div>
+
+    <!-- 📊 STATS GRID -->
+
+<div class="stats-grid fade-up">
+
+  <!-- MOOD -->
+
+  <div class="stat-card card">
+
+    <h3>😊 Today's Mood</h3>
+
+    <div id="todayMoodCard">
+
+      <p style="color:#5f6f65;">
+        Loading mood...
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- STREAK -->
+
+  <div class="stat-card card">
+
+    <h3>🔥 Recovery Streak</h3>
+
+    <div id="streakCard">
+
+      <p style="color:#5f6f65;">
+        Loading streak...
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- JOURNAL -->
+
+  <div class="stat-card card">
+
+    <h3>📓 Recent Journal</h3>
+
+    <div id="recentJournalCard">
+
+      <p style="color:#5f6f65;">
+        Loading journal...
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- 🌸 QUOTE -->
+
+<div class="card quote-card fade-up">
+
+  <h3>🌸 Healing Quote</h3>
+
+  <div id="quoteCard">
+
+    <p style="color:#5f6f65;">
+      Loading quote...
+    </p>
+
+  </div>
+
+</div>
+
+    <!-- 🌿 DAILY REFLECTION -->
+    <div class="card">
+      <h3>🌿 Daily Reflection</h3>
+
+      <p style="margin: 10px 0; color:#5f6f65;">
+        What’s one thing on your mind today?
+      </p>
+
+      <textarea id="reflectionInput" placeholder="Write something..."
+  style="width:100%;padding:14px;border-radius:12px;border:none;background:#eef2ec;height:80px;"></textarea>
+
+      <button onclick="saveReflection()" style="margin-top:12px;">
+        Save
+      </button>
+
+      <p id="reflectionMsg"></p>
+    </div>
+
+    <div class="activity-header">
+
+  <h2>
+    🌿 Healing Activities
+  </h2>
+
+  <p>
+    Choose what helps you today
+  </p>
+
+  </div>
+
+    <!-- 🎯 ACTIVITIES -->
+    <div class="activities fade-up">
+
+      <div class="activity card">
+        <img src="assets/images/yoga.jpeg">
+        <h4>🧘 Yoga</h4>
+        <p>Relax your body</p>
+        <button onclick="go('yoga.html')">Know More</button>
+      </div>
+
+      <div class="activity card">
+        <img src="assets/images/journel.jpeg">
+        <h4>📓 Journal</h4>
+        <p>Write your thoughts</p>
+        <button onclick="go('journal.html')">Know More</button>
+      </div>
+
+      <div class="activity card">
+        <img src="assets/images/music.jpeg">
+        <h4>🎵 Music Therapy</h4>
+        <p>Calm your mind</p>
+        <button onclick="go('music.html')">Know More</button>
+      </div>
+
+      <div class="activity card">
+        <img src="assets/images/book.jpeg">
+        <h4>📚 Warm Book</h4>
+        <p>Feel comfort in reading</p>
+        <button onclick="go('book.html')">Know More</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- 📌 RIGHT PANEL -->
+
+<div class="right right-panel">
+
+  <!-- TODAY RECOMMENDATION -->
+
+  <div class="box card side-widget fade-up">
+
+    <h4>
+      ✨ Today's Recommendation
+    </h4>
+
+    <p style="margin-top:14px;">
+      🧘 5 Min Deep Breathing
+    </p>
+
+    <p style="
+      opacity:0.75;
+      margin-top:10px;
+      line-height:1.6;
+    ">
+      A quick way to relax your
+      mind and body.
+    </p>
+
+    <button
+      class="btn full-btn"
+      onclick="go('yoga.html')"
+    >
+      Start Meditation
+    </button>
+
+  </div>
+
+  <!-- COMMUNITIES -->
+
+  <div class="box card side-widget fade-up">
+
+    <h4>
+      👥 Joined Communities
+    </h4>
+
+    <div
+      id="joinedCommunities"
+      class="community-widget"
+    ></div>
+
+    <button
+      class="btn full-btn"
+      onclick="go('community.html')"
+    >
+      Explore Communities
+    </button>
+
+  </div>
+
+  <!-- QUICK TIPS -->
+
+  <div class="box card side-widget fade-up">
+
+    <h4>
+      💡 Quick Tips
+    </h4>
+
+    <ul class="tips-list">
+
+      <li>💧 Drink water</li>
+
+      <li>🌳 Go outside</li>
+
+      <li>📖 Journal</li>
+
+      <li>🧘 Meditate</li>
+
+    </ul>
+
+    <p style="
+      margin-top:18px;
+      opacity:0.75;
+      line-height:1.6;
+    ">
+      Small steps, big changes 🌿
+    </p>
+
+  </div>
+
+</div>
+
+<!-- ➕ FLOAT BUTTON -->
+<div class="floating-btn" onclick="openCreateCommunity()">+</div>
+
+<!-- 🤖 CHATBOT -->
+<div class="chatbot-btn" onclick="toggleChat()">❔</div>
+
+<div id="chatbox" class="chatbox hidden">
+  <div class="chat-header">Assistant</div>
+
+  <div id="chat-messages"></div>
+
+  <div class="chat-input-box">
+    <input id="chat-input" placeholder="Ask something..." onkeydown="handleKey(event)">
+    <button onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- CHATBOT SCRIPT -->
+<script>
+const chatbox = document.getElementById("chatbox");
+const chatMessages = document.getElementById("chat-messages");
+const chatInput = document.getElementById("chat-input");
+
+// Toggle chatbot
+function toggleChat() {
+  chatbox.classList.toggle("hidden");
+
+  // Start only first time
+  if (chatMessages.childElementCount === 0) {
+    sendChat("start");
+  }
+}
+
+// Enter key support
+function handleKey(e) {
+  if (e.key === "Enter") sendChat();
+}
+
+// Add message bubble
+function addMessage(text, sender) {
+  const msg = document.createElement("div");
+  msg.className = sender === "user" ? "user-msg" : "bot-msg";
+  msg.innerText = text;
+  chatMessages.appendChild(msg);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Send message
+async function sendChat(text = null) {
+  const message = text || chatInput.value.trim();
+  if (!message) return;
+
+  addMessage(message, "user");
+  chatInput.value = "";
+
+  try {
+    const res = await fetch("http://localhost:5000/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await res.json();
+
+    addMessage(data.reply, "bot");
+    showOptions(data.options);
+
+  } catch (err) {
+    console.error(err);
+    addMessage("Server not running ❌", "bot");
+  }
+}
+
+// Show option buttons
+function showOptions(options) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "chat-options";
+
+  options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.innerText = opt;
+    btn.onclick = () => sendChat(opt);
+    wrapper.appendChild(btn);
+  });
+
+  chatMessages.appendChild(wrapper);
+}
+</script>
+
+<!-- NAV -->
+<script>
+function go(page) {
+  window.location.href = page;
+}
+</script>
+
+<!-- ACTIVE NAV -->
+<script>
+const path = window.location.pathname;
+if (path.includes("index")) {
+  document.getElementById("nav-home")?.classList.add("active");
+}
+</script>
+
+<!-- 🔥 LOAD JOINED COMMUNITIES -->
+<script>
+let joinedCommunities = [];
+async function renderJoinedCommunities() {
+  const container = document.getElementById("joinedCommunities");
+
+  try {
+    const data = await apiRequest("/spaces/all");
+    joinedCommunities = data;
+
+    if (!data || data.length === 0) {
+      container.innerHTML = "<p style='opacity:0.6;'>No communities yet</p>";
+      return;
+    }
+
+    container.innerHTML = data.map(c => `
+      <div class="community-item"
+           onclick="go('community.html?name=${c.name}')">
+        ${c.name}
+      </div>
+    `).join("");
+
+  } catch (err) {
+    console.error(err);
+    container.innerHTML = "<p style='opacity:0.6;'>Error loading communities</p>";
+  }
+}
+
+/* 🔍 HOME SEARCH */
+
+function searchHomeCommunities() {
+
+  const query =
+
+    document.getElementById(
+      "homeSearch"
+    ).value.toLowerCase();
+
+  const filtered =
+
+    joinedCommunities.filter(c =>
+
+      c.name
+        .toLowerCase()
+        .includes(query)
+
+    );
+
+  renderFilteredCommunities(filtered);
+
+}
+
+/* RENDER FILTERED */
+
+function renderFilteredCommunities(data) {
+
+  const container =
+
+    document.getElementById(
+      "joinedCommunities"
+    );
+
+  if (!data.length) {
+
+    container.innerHTML = `
+
+      <p style="
+        opacity:0.6;
+      ">
+
+        No matching communities 🌿
+
+      </p>
+
+    `;
+
+    return;
+
+  }
+
+  container.innerHTML =
+
+    data.map(c => `
+
+      <div class="community-item"
+           onclick="go('community.html?name=${c.name}')">
+
+        ${c.name}
+
+      </div>
+
+    `).join("");
+
+}
+</script>
+
+<script src="js/api.js"></script>
+<script src="js/script.js"></script>
+
+<script>
+renderJoinedCommunities();
+</script>
+
+<script>
+
+async function loadDashboardUser() {
+
+  try {
+
+    const res = await fetch(
+
+      "http://localhost:5000/api/auth/me",
+
+      {
+
+        headers: {
+
+          Authorization:
+            "Bearer " +
+            localStorage.getItem("token")
+
+        }
+
+      }
+
+    );
+
+    const user = await res.json();
+
+    const displayName =
+      user.revealIdentity
+        ? user.username
+        : user.anonymousName;
+
+    document.getElementById(
+      "greeting"
+    ).innerText =
+
+      `Welcome back, ${displayName} 🌿`;
+
+    document.getElementById(
+      "subGreeting"
+    ).innerText =
+
+      "Take a deep breath. You're safe here.";
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+
+async function loadTodayMood() {
+
+  try {
+
+    const res = await fetch(
+
+      "http://localhost:5000/api/moods",
+
+      {
+
+        headers: {
+
+          Authorization:
+            "Bearer " +
+            localStorage.getItem("token")
+
+        }
+
+      }
+
+    );
+
+    const moods = await res.json();
+
+    const today =
+      new Date().toDateString();
+
+    const todayMood =
+      moods.find(m => {
+
+        const moodDate =
+          new Date(m.createdAt);
+
+        return (
+          moodDate.toDateString() ===
+          today
+        );
+
+      });
+
+    const moodMap = {
+
+      1: "😢 Feeling Sad",
+
+      2: "😟 Feeling Low",
+
+      3: "😐 Feeling Neutral",
+
+      4: "😊 Feeling Good",
+
+      5: "🥰 Feeling Amazing"
+
+    };
+
+    document.getElementById(
+      "todayMoodCard"
+    ).innerHTML = todayMood
+
+      ? `
+
+        <h2>
+          ${moodMap[todayMood.mood]}
+        </h2>
+
+        <p style="color:#5f6f65;">
+          Keep taking care of yourself 🌿
+        </p>
+
+      `
+
+      : `
+
+        <p style="color:#5f6f65;">
+          No mood tracked today yet 💚
+        </p>
+
+      `;
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+async function loadStreak() {
+
+  try {
+
+    const res = await fetch(
+
+      "http://localhost:5000/api/moods",
+
+      {
+
+        headers: {
+
+          Authorization:
+            "Bearer " +
+            localStorage.getItem("token")
+
+        }
+
+      }
+
+    );
+
+    const moods = await res.json();
+
+    let streak = 0;
+
+    let d = new Date();
+
+    while (true) {
+
+      const found =
+        moods.find(m => {
+
+          const moodDate =
+            new Date(m.createdAt);
+
+          return (
+            moodDate.toDateString() ===
+            d.toDateString()
+          );
+
+        });
+
+      if (found) {
+
+        streak++;
+
+        d.setDate(d.getDate() - 1);
+
+      } else {
+
+        break;
+
+      }
+
+    }
+
+    document.getElementById(
+      "streakCard"
+    ).innerHTML = `
+
+      <h1 style="
+        margin:0;
+        color:#344E41;
+      ">
+        ${streak} Days
+      </h1>
+
+      <p style="
+        color:#5f6f65;
+      ">
+        Keep showing up for yourself 🌿
+      </p>
+
+    `;
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+async function loadRecentJournal() {
+
+  try {
+
+    const res = await fetch(
+
+      "http://localhost:5000/api/journals",
+
+      {
+
+        headers: {
+
+          Authorization:
+            "Bearer " +
+            localStorage.getItem("token")
+
+        }
+
+      }
+
+    );
+
+    const journals =
+      await res.json();
+
+    const latest =
+      journals[0];
+
+    document.getElementById(
+      "recentJournalCard"
+    ).innerHTML = latest
+
+      ? `
+
+        <h4 style="
+          margin-bottom:8px;
+          color:#344E41;
+        ">
+          ${latest.title}
+        </h4>
+
+        <p style="
+          color:#5f6f65;
+          line-height:1.6;
+        ">
+
+          ${latest.content.slice(0, 120)}...
+
+        </p>
+
+      `
+
+      : `
+
+        <p style="
+          color:#5f6f65;
+        ">
+          No journal entries yet 🌿
+        </p>
+
+      `;
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+function loadHealingQuote() {
+
+  const quotes = [
+
+    "You are allowed to rest without guilt 🌿",
+
+    "Healing is not linear, and that's okay 💚",
+
+    "Small steps still move you forward 🌸",
+
+    "Your feelings deserve space and kindness ☁️",
+
+    "Even difficult days are part of growth 🌱",
+
+    "You don't have to carry everything alone 🤍",
+
+    "Progress can be quiet and still meaningful 🌿"
+
+  ];
+
+  const randomQuote =
+
+    quotes[
+      Math.floor(
+        Math.random() * quotes.length
+      )
+    ];
+
+  document.getElementById(
+    "quoteCard"
+  ).innerHTML = `
+
+    <h2 style="
+      color:#344E41;
+      line-height:1.6;
+    ">
+      "${randomQuote}"
+    </h2>
+
+  `;
+
+}
+
+loadDashboardUser();
+loadTodayMood();
+loadStreak();
+loadRecentJournal();
+loadHealingQuote();
+
+</script>
+
+<script>
+
+function toggleDarkMode() {
+
+  document.body
+    .classList
+    .toggle("dark");
+
+  const isDark =
+
+    document.body
+      .classList
+      .contains("dark");
+
+  localStorage.setItem(
+    "darkMode",
+    isDark
+  );
+
+  document.getElementById(
+    "darkBtn"
+  ).innerText =
+
+    isDark
+      ? "☀ Light"
+      : "🌙 Dark";
+
+}
+
+// LOAD SAVED MODE
+if (
+  localStorage.getItem("darkMode")
+  === "true"
+) {
+
+  document.body
+    .classList
+    .add("dark");
+
+  const btn =
+    document.getElementById(
+      "darkBtn"
+    );
+
+  if (btn) {
+
+    btn.innerText =
+      "☀ Light";
+
+  }
+
+}
+
+</script>
+
+<script>
+
+if (
+  localStorage.getItem("darkMode")
+  === "true"
+) {
+
+  document.body
+    .classList
+    .add("dark");
+
+}
+
+</script>
+
+</body>
+</html>

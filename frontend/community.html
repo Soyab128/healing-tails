@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Healing Tails - Community</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<button class="btn" onclick="goBack()">← Back</button>
+
+<div class="hero card">
+  <h1>🌿 Find Your Safe Space</h1>
+  <p>Connect, share, and heal together.</p>
+</div>
+
+<div class="main" style="max-width:1100px;margin:auto;">
+
+  <!-- 🔍 SEARCH -->
+  <div class="card">
+  <div class="search-box">
+    <input id="searchInput"
+           placeholder="Search spaces..."
+           oninput="searchSpaces()">
+  </div>
+</div>
+
+  <!-- ➕ CREATE -->
+  <div class="card create-wrapper">
+  <button class="btn" onclick="createSpace()">
+    ➕ Create Space
+  </button>
+</div>
+
+  <!-- SPACES -->
+  <div id="spaceList" class="spaces-grid"></div>
+
+</div>
+
+<script>
+let allSpaces = [];
+
+function goBack() {
+  window.history.back();
+}
+
+/* RENDER */
+async function loadSpaces() {
+
+  try {
+
+    const res = await fetch(
+      "http://localhost:5000/api/spaces/all",
+      {
+        headers: {
+          Authorization:
+            "Bearer " + localStorage.getItem("token")
+        }
+      }
+    );
+
+    const spaces = await res.json();
+    allSpaces = spaces;
+
+    console.log("Loaded Spaces:", spaces);
+
+    const list = document.getElementById("spaceList");
+
+    list.innerHTML =
+  '<div class="loader"></div>';
+
+    list.innerHTML = "";
+
+    if (!spaces || spaces.length === 0) {
+
+      list.innerHTML = `
+        <p style="text-align:center;color:#6c7a6f;">
+          No spaces yet 🌿
+        </p>
+      `;
+
+      return;
+    }
+
+    renderSpaces(spaces);
+
+  } catch (err) {
+
+    console.error("LOAD ERROR:", err);
+
+  }
+
+}
+
+/* RENDER FILTERED SPACES */
+
+function renderSpaces(spaces) {
+
+  const list =
+    document.getElementById(
+      "spaceList"
+    );
+
+  list.innerHTML = "";
+
+  if (!spaces.length) {
+
+    list.innerHTML = `
+
+      <p style="
+        text-align:center;
+        color:#6c7a6f;
+      ">
+
+        No matching spaces 🌿
+
+      </p>
+
+    `;
+
+    return;
+
+  }
+
+  spaces.forEach(space => {
+
+    list.innerHTML += `
+
+      <div class="space-card"
+           onclick="joinSpace('${space.name}')">
+
+        <div class="space-img"
+          style="
+            background-image:
+            url('https://source.unsplash.com/300x200/?calm,peace')
+          ">
+        </div>
+
+        <h3># ${space.name}</h3>
+
+        <p>Safe discussion space</p>
+
+        <button class="join-btn">
+          Join
+        </button>
+
+      </div>
+
+    `;
+
+  });
+
+}
+/* SEARCH */
+/* SEARCH */
+function searchSpaces() {
+
+  const query =
+    document.getElementById(
+      "searchInput"
+    ).value.toLowerCase();
+
+  const filtered =
+    allSpaces.filter(space =>
+
+      space.name
+        .toLowerCase()
+        .includes(query)
+
+    );
+
+  renderSpaces(filtered);
+
+}
+
+/* JOIN */
+function joinSpace(space) {
+  localStorage.setItem("currentSpace", space);
+  window.location.href = "space.html";
+}
+
+/* CREATE */
+async function createSpace() {
+
+  const name = prompt("Enter space name:");
+
+  if (!name) return;
+
+  try {
+
+    const res = await fetch("http://localhost:5000/api/spaces/create", {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + localStorage.getItem("token")
+      },
+
+      body: JSON.stringify({ name })
+
+    });
+
+    const data = await res.json();
+
+    console.log(data);
+
+    showToast(
+  "Community Created 💚"
+);
+
+    loadSpaces();
+
+  } catch (err) {
+
+    console.error(err);
+
+    showToast(
+  "Something went wrong ❌",
+  "error"
+);
+
+  }
+
+}
+
+/* INIT */
+loadSpaces();
+
+</script>
+
+<script>
+
+window.onload = () => {
+
+  if (
+    localStorage.getItem("darkMode")
+    === "true"
+  ) {
+
+    document.body
+      .classList
+      .add("dark");
+
+  }
+
+};
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Community</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+<div class="topbar">
+  <h2 id="spaceTitle"></h2>
+  <button class="btn" onclick="goBack()">← Back</button>
+</div>
+
+<div class="main" style="max-width:900px;margin:auto;">
+
+  <!-- POST BOX -->
+  <div class="card">
+    <textarea id="postInput"
+class="post-textarea"
+placeholder="Share your thoughts... 💚"></textarea>
+    <button class="btn" onclick="addPost()">Post</button>
+  </div>
+
+  <!-- FEED -->
+  <div id="feed"></div>
+
+</div>
+
+<script>
+
+let currentSpace = localStorage.getItem("currentSpace");
+document.getElementById("spaceTitle").innerText = "🌿 " + currentSpace;
+
+/* LOAD POSTS */
+async function loadPosts() {
+  const res = await fetch("http://localhost:5000/api/posts", {
+  headers: {
+    Authorization: "Bearer " + localStorage.getItem("token")
+  }
+})
+  const data = await res.json();
+
+  const feed = document.getElementById("feed");
+  feed.innerHTML = "";
+
+  let hasPosts = false;
+
+  for (const p of data) {
+    if (p.space !== currentSpace) continue;
+
+    hasPosts = true;
+
+    const likes = p.likes ? p.likes.length : 0;
+    const commentsRes = await fetch(
+
+  `http://localhost:5000/api/comments/${p._id}`,
+
+  {
+
+    headers: {
+      Authorization:
+        "Bearer " +
+        localStorage.getItem("token")
+    }
+
+  }
+
+);
+
+const comments =
+  await commentsRes.json();
+
+    feed.innerHTML += `
+      <div class="post card" id="post-${p._id}">
+        <div class="user">
+  🧑 ${p.displayName || "Anonymous"}
+</div>
+
+        <div class="${p.sensitive ? 'blur' : ''}" onclick="this.classList.remove('blur')">
+          ${p.sensitive ? "⚠️ Tap to view" : p.content}
+        </div>
+
+        <div class="actions">
+          ❤️ ${likes}
+          <button class="btn btn-light" onclick="likePost('${p._id}')">Like</button>
+          <button class="btn btn-light" onclick="deletePost('${p._id}')">🗑️</button>
+          <button class="btn btn-light" onclick="hidePost('${p._id}')">🙈</button>
+        </div>
+
+        <div class="comment-box">
+          <input id="c-${p._id}" placeholder="Reply...">
+          <button class="btn" onclick="addComment('${p._id}')">Reply</button>
+        </div>
+
+        <div>
+          ${comments.map(c => `
+
+  <div class="comment">
+
+    💬 <strong>
+      ${c.displayName}
+    </strong>
+
+    : ${c.text}
+
+  </div>
+
+`).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  if (!hasPosts) {
+    feed.innerHTML = `
+      <div class="empty">
+        <h3>No posts yet 🫶</h3>
+        <p>Be the first to share something</p>
+      </div>
+    `;
+  }
+}
+
+/* ADD POST */
+async function addPost() {
+  const text = document.getElementById("postInput").value;
+
+  if (!text) return;
+
+  await fetch("http://localhost:5000/api/posts", {
+  method: "POST",
+
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: "Bearer " + localStorage.getItem("token")
+  },
+
+  body: JSON.stringify({
+    content: text,
+    space: currentSpace
+  })
+});
+
+  document.getElementById("postInput").value = "";
+  alert("Posted 💚");
+  loadPosts();
+}
+
+/* LIKE */
+async function likePost(postId) {
+
+  try {
+
+    await fetch(
+
+      `http://localhost:5000/api/posts/like/${postId}`,
+
+      {
+
+        method: "PUT",
+
+        headers: {
+
+          Authorization:
+            "Bearer " +
+            localStorage.getItem("token")
+
+        }
+
+      }
+
+    );
+
+    loadPosts();
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+/* COMMENT */
+async function addComment(postId) {
+
+  const input =
+    document.getElementById("c-" + postId);
+
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  try {
+
+    await fetch(
+
+      `http://localhost:5000/api/comments/${postId}`,
+
+      {
+
+        method: "POST",
+
+        headers: {
+
+          "Content-Type": "application/json",
+
+          Authorization:
+            "Bearer " +
+            localStorage.getItem("token")
+
+        },
+
+        body: JSON.stringify({ text })
+
+      }
+
+    );
+
+    input.value = "";
+
+    loadPosts();
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+/* DELETE */
+async function deletePost(id) {
+
+  await fetch("http://localhost:5000/api/posts/" + id, {
+
+    method: "DELETE",
+
+    headers: {
+      Authorization: "Bearer " + localStorage.getItem("token")
+    }
+
+  });
+
+  loadPosts();
+}
+
+/* HIDE */
+function hidePost(id) {
+  document.getElementById("post-" + id).style.display = "none";
+}
+
+/* BACK */
+function goBack() {
+  window.location.href = "community.html";
+}
+
+/* INIT */
+loadPosts();
+
+</script>
+
+<script>
+
+window.onload = () => {
+
+  if (
+    localStorage.getItem("darkMode")
+    === "true"
+  ) {
+
+    document.body
+      .classList
+      .add("dark");
+
+  }
+
+};
+
+</script>
+
+</body>
+</html>

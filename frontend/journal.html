@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Whisper Journal</title>
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+
+<!-- BACK BUTTON -->
+<div class="topbar">
+
+  <button class="btn" onclick="goBack()">
+    ← Back
+  </button>
+
+</div>
+
+<!-- HEADER -->
+<div class="hero card">
+  <h1>🕊 Whisper Journal</h1>
+  <p>Write freely. No names. No judgement.</p>
+</div>
+
+<!-- INPUT -->
+<div class="input-box">
+  <textarea id="postInput"
+class="post-textarea" placeholder="What's on your mind today?"></textarea>
+  <button onclick="addJournal()">Share anonymously ✨</button>
+</div>
+
+<!-- FEED -->
+<div class="feed main" id="feed"></div>
+
+<script>
+
+const API =
+  "http://localhost:5000/api/journals";
+
+// LOAD POSTS
+async function loadJournals() {
+
+  const res = await fetch(API, {
+
+  headers: {
+
+    Authorization:
+      "Bearer " +
+      localStorage.getItem("token")
+
+  }
+
+});
+
+const data =
+  await res.json();
+
+const feed =
+  document.getElementById("feed");
+
+  // EMPTY STATE
+  if (!data.length) {
+
+    feed.innerHTML = `
+
+      <div class="empty">
+
+        <h2>
+          🌿 Your journal is waiting
+        </h2>
+
+        <p style="
+          margin-top:10px;
+          color:#7a8b7f;
+          line-height:1.7;
+        ">
+
+          Start writing your thoughts,
+          emotions, or little victories today ✨
+
+        </p>
+
+      </div>
+
+    `;
+
+    return;
+
+  }
+
+  // JOURNALS
+  feed.innerHTML = data.map(journal => `
+
+    <div class="post card">
+
+      <h3>
+        ${journal.title || "Untitled Entry"}
+      </h3>
+
+      <p>
+        ${journal.content}
+      </p>
+
+      <div class="actions">
+
+        <span>
+          📅
+          ${new Date(
+            journal.createdAt
+          ).toLocaleDateString()}
+        </span>
+
+        <div>
+
+          <span
+            class="delete"
+            onclick="deleteJournal('${journal._id}')"
+          >
+            🗑
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  `).join("");
+
+}
+// ADD POST
+async function addJournal() {
+
+  const input =
+    document.getElementById("postInput");
+
+  const content =
+    input.value.trim();
+
+  if (!content) return;
+
+  try {
+
+    await fetch(API, {
+
+      method: "POST",
+
+      headers: {
+
+        "Content-Type": "application/json",
+
+        Authorization:
+          "Bearer " +
+          localStorage.getItem("token")
+
+      },
+
+      body: JSON.stringify({
+
+        title: "My Journal",
+
+        content,
+
+        mood: "",
+
+        tags: []
+
+      })
+
+    });
+
+    input.value = "";
+
+    loadJournals();
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+// LIKE
+async function likePost(id) {
+  await fetch(`${API}/like/${id}`, { method: "PUT" });
+  loadPosts();
+}
+
+async function deleteJournal(id) {
+
+  const confirmDelete =
+    confirm("Delete this journal?");
+
+  if (!confirmDelete) return;
+
+  try {
+
+    await fetch(
+
+      `${API}/${id}`,
+
+      {
+
+        method: "DELETE",
+
+        headers: {
+
+          Authorization:
+            "Bearer " +
+            localStorage.getItem("token")
+
+        }
+
+      }
+
+    );
+
+    loadJournals();
+
+  } catch (err) {
+
+    console.error(err);
+
+  }
+
+}
+
+// BACK BUTTON
+function goBack() {
+  window.history.back();
+}
+
+loadJournals();
+
+</script>
+
+<script>
+
+if (
+  localStorage.getItem("darkMode")
+  === "true"
+) {
+
+  document.body
+    .classList
+    .add("dark");
+
+}
+
+</script>
+
+</body>
+
+</html>

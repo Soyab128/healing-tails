@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Books by Mood</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #E8F0E6;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 650px;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #344E41;
+    }
+
+    /* Search */
+    #search {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      margin-top: 10px;
+      outline: none;
+    }
+
+    /* Mood buttons */
+    .moods {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    .mood-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      background: #A3B18A;
+      color: white;
+      transition: 0.25s;
+    }
+
+    .mood-btn:hover {
+      transform: scale(1.08);
+      background: #588157;
+    }
+
+    .mood-btn.active {
+      background: #344E41;
+    }
+
+    /* Book card */
+    .book {
+
+  display: flex;
+
+  gap: 15px;
+
+  background: #F6F6F6;
+
+  padding: 15px;
+
+  border-radius: 18px;
+
+  margin-bottom: 14px;
+
+  transition: 0.25s;
+
+  box-shadow:
+    0 8px 18px
+    rgba(0,0,0,0.06);
+
+  animation:
+    fadeIn 0.3s ease;
+
+}
+
+    .book:hover {
+
+  transform:
+    translateY(-4px);
+
+  box-shadow:
+    0 14px 35px
+    rgba(0,0,0,0.4);
+
+}
+
+    .book img {
+      width: 70px;
+      height: 100px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .book h4 {
+
+  margin: 0;
+
+  color: #344E41;
+
+}
+
+    .author {
+
+  font-size: 13px;
+
+  color: #588157;
+
+  margin-top: 3px;
+
+}
+
+    .rating {
+      font-size: 13px;
+      margin-top: 3px;
+      color: #f4a261;
+    }
+
+    .book p {
+
+  font-size: 14px;
+
+  margin-top: 8px;
+
+  color: #333;
+
+  line-height: 1.6;
+
+}
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 🌙 DARK MODE */
+
+body.dark {
+
+  background:
+    linear-gradient(
+      135deg,
+      #1c1f1d,
+      #2a2d2b
+    ) !important;
+
+  color: white !important;
+
+}
+
+body.dark .space-card {
+
+  background:
+    rgba(35,35,35,0.9)
+    !important;
+
+}
+
+body.dark h1,
+body.dark h2,
+body.dark h3,
+body.dark p,
+body.dark button {
+
+  color: white !important;
+
+}
+
+body.dark input {
+
+  background:
+    #2d322f !important;
+
+  color: white !important;
+
+}
+
+body.dark input::placeholder {
+
+  color: #bbbbbb !important;
+
+}
+
+/* 🌙 DARK MODE BOOKS */
+
+body.dark .book {
+
+  background:
+    rgba(35,35,35,0.72);
+
+  backdrop-filter:
+    blur(18px);
+
+  border:
+    1px solid
+    rgba(255,255,255,0.06);
+
+  box-shadow:
+    0 10px 30px
+    rgba(0,0,0,0.28);
+
+}
+
+body.dark .book h4 {
+
+  color: white;
+
+}
+
+body.dark .book p {
+
+  color: #d7d7d7;
+
+}
+
+body.dark .author {
+
+  color: #b8c4bb;
+
+}
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Books for Your Mood</h2>
+
+  <!-- Search -->
+  <input type="text" id="search" placeholder="Search books...">
+
+  <!-- Mood Filters -->
+  <div class="moods">
+    <button class="mood-btn active" data-mood="all">All</button>
+    <button class="mood-btn" data-mood="happy">😊 Happy</button>
+    <button class="mood-btn" data-mood="sad">😔 Sad</button>
+    <button class="mood-btn" data-mood="motivated">🔥 Motivated</button>
+    <button class="mood-btn" data-mood="calm">😌 Calm</button>
+  </div>
+
+  <div id="bookList"></div>
+</div>
+
+<script>
+
+const books = [
+  { title: "Atomic Habits", author: "James Clear", mood: "motivated", rating: 4.8, cover: "https://covers.openlibrary.org/b/id/10594765-L.jpg", desc: "Build habits step by step." },
+  { title: "Ikigai", author: "Héctor García", mood: "calm", rating: 4.5, cover: "https://covers.openlibrary.org/b/id/9251996-L.jpg", desc: "Meaningful life." },
+  { title: "The Power of Now", author: "Eckhart Tolle", mood: "calm", rating: 4.6, cover: "https://covers.openlibrary.org/b/id/240726-L.jpg", desc: "Live in present." },
+  { title: "It Ends With Us", author: "Colleen Hoover", mood: "sad", rating: 4.4, cover: "https://covers.openlibrary.org/b/id/10521270-L.jpg", desc: "Emotional story." },
+  { title: "The Midnight Library", author: "Matt Haig", mood: "sad", rating: 4.3, cover: "https://covers.openlibrary.org/b/id/11153223-L.jpg", desc: "Choices & regrets." },
+  { title: "Harry Potter", author: "J.K. Rowling", mood: "happy", rating: 4.9, cover: "https://covers.openlibrary.org/b/id/7984916-L.jpg", desc: "Magical journey." },
+  { title: "The Happiness Project", author: "Gretchen Rubin", mood: "happy", rating: 4.2, cover: "https://covers.openlibrary.org/b/id/8235081-L.jpg", desc: "Be happier daily." },
+  { title: "The Alchemist", author: "Paulo Coelho", mood: "motivated", rating: 4.7, cover: "https://covers.openlibrary.org/b/id/8231996-L.jpg", desc: "Follow your dreams." }
+];
+
+let currentMood = "all";
+
+// Render books
+function renderBooks(listData) {
+  const list = document.getElementById("bookList");
+  list.innerHTML = "";
+
+  if (listData.length === 0) {
+    list.innerHTML = "<p style='text-align:center;color:#777'>No books found 😕</p>";
+    return;
+  }
+
+  listData.forEach(book => {
+    const div = document.createElement("div");
+    div.className = "book";
+
+    div.innerHTML = `
+      <img src="${book.cover}">
+      <div>
+        <h4>${book.title}</h4>
+        <div class="author">by ${book.author}</div>
+        <div class="rating">⭐ ${book.rating}</div>
+        <p>${book.desc}</p>
+      </div>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+// Filter logic
+function applyFilters() {
+  const searchValue = document.getElementById("search").value.toLowerCase();
+
+  const filtered = books.filter(book => {
+    return (
+      (currentMood === "all" || book.mood === currentMood) &&
+      book.title.toLowerCase().includes(searchValue)
+    );
+  });
+
+  renderBooks(filtered);
+}
+
+// Mood click
+document.querySelectorAll(".mood-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    currentMood = btn.getAttribute("data-mood");
+    applyFilters();
+  });
+});
+
+// Search input
+document.getElementById("search").addEventListener("input", applyFilters);
+
+// Initial load
+applyFilters();
+
+</script>
+
+<script>
+
+window.onload = () => {
+
+  if (
+    localStorage.getItem("darkMode")
+    === "true"
+  ) {
+
+    document.body
+      .classList
+      .add("dark");
+
+  }
+
+};
+
+</script>
+
+</body>
+</html>

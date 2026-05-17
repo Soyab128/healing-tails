@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Music Therapy</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="topbar">
+  <h2>🌿 Healing Tails</h2>
+  <button class="btn"
+onclick="goToPage('index.html')">← Back</button>
+</div>
+
+<div class="layout">
+
+  
+
+  <div class="main music-page">
+    <div class="welcome music-hero">
+      <h3>🎵 Music Therapy</h3>
+      <h1>Select your mood</h1>
+    </div>
+
+    <div class="card">
+      <div class="moods">
+        <button class="mood-btn" onclick="showSongs('sad')">😔</button>
+        <button class="mood-btn" onclick="showSongs('anxious')">😟</button>
+        <button class="mood-btn" onclick="showSongs('happy')">😊</button>
+        <button class="mood-btn" onclick="showSongs('focus')">😌</button>
+      </div>
+
+      <div id="suggestions"
+class="music-results">
+</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/script.js"></script>
+
+<script>
+// 🔹 Music suggestions
+const musicDB = {
+  sad: ["Agar Tum Saath Ho", "Cold/Mess", "Let Her Go"],
+  anxious: ["Lo-fi Beats", "Weightless", "Rain Sounds"],
+  happy: ["Happy - Pharrell", "Dynamite - BTS"],
+  focus: ["Deep Focus", "Instrumental Study"]
+};
+
+function showSongs(mood) {
+  const list = musicDB[mood];
+  const container = document.getElementById("suggestions");
+
+  let html = `<h3>${mood.toUpperCase()}</h3>`;
+
+  list.forEach(song => {
+    html += `<div class="card">${song}</div>`;
+  });
+
+  container.innerHTML = html;
+}
+</script>
+
+<script>
+
+if (
+  localStorage.getItem("darkMode")
+  === "true"
+) {
+
+  document.body
+    .classList
+    .add("dark");
+
+}
+
+document.querySelectorAll(".mood-btn")
+.forEach(btn => btn.classList.remove("active"));
+
+event.currentTarget.classList.add("active");
+
+</script>
+
+</body>
+</html>
